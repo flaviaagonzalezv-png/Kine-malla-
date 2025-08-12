@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Interactiva - Kinesiología</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f8f8f8;
+    padding: 20px;
+  }
+  h1 {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .semestre {
+    border: 2px solid black;
+    padding: 10px;
+    margin: 10px;
+    display: inline-block;
+    vertical-align: top;
+    min-width: 220px;
+    background: white;
+    border-radius: 8px;
+  }
+  .semestre h3 {
+    text-align: center;
+  }
+  .ramo {
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out;
+  }
+  .ramo:hover {
+    transform: scale(1.05);
+  }
+  .pendiente { background-color: #ffb6c1; } /* rosado */
+  .aprobado { background-color: #800080; color: white; text-decoration: line-through; }
+  .bloqueado { background-color: #d3d3d3; color: #555; cursor: not-allowed; }
+  .cert-actividad { background-color: #f4c2c2; } /* rosa palo */
+  .cert-gestion { background-color: #d8bfd8; } /* lila claro */
+</style>
+</head>
+<body>
+
+<h1>Malla Curricular Interactiva - Kinesiología</h1>
+<div id="malla"></div>
+
+<script>
+const certActividad = [
+  "Primeros auxilios",
+  "Salud y actividad física",
+  "Fisiología del Ejercicio",
+  "Prescripción del ejercicio",
+  "Kinesiología deportiva"
+];
+const certGestion = [
+  "Salud pública",
+  "Kinesiología en salud comunitaria e inclusión",
+  "Intervención comunitaria",
+  "Gestión en instalaciones de salud",
+  "Gestión de proyectos"
+];
+const restricciones = ["Internado profesional", "Proyecto de título"];
+
+// -----------------------
+// LISTA DE RAMOS
+// -----------------------
+const ramos = [
+  // 1er año
+  { nombre: "Taller de nivelación de matemáticas", semestre: 1, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Taller de habilidades comunicacionales", semestre: 1, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Química Aplicada a la kinesiología", semestre: 1, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Anatomía funcional", semestre: 1, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Introducción a la kinesiología", semestre: 1, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Bases biológicas", semestre: 1, estado: "pendiente", prerequisitos: [] },
+
+  { nombre: "Anatomía funcional II", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Primeros auxilios", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Fisiología general", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Biofísica aplicada al movimiento", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Bioquímica", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Inglés I", semestre: 2, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Habilidades sociales", semestre: 2, estado: "pendiente", prerequisitos: [] },
+
+  // 2do año
+  { nombre: "Examen Kinésico General", semestre: 3, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Salud y actividad física", semestre: 3, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Fisiología y fisiopatología de sistemas", semestre: 3, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Bases del movimiento humano", semestre: 3, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Bioestadística", semestre: 3, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Inglés II", semestre: 3, estado: "pendiente", prerequisitos: [] },
+
+  { nombre: "Evaluación de las disfunciones kinésicas", semestre: 4, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Fisiología del Ejercicio", semestre: 4, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Biomecánica I", semestre: 4, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Farmacología aplicada", semestre: 4, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Bioética", semestre: 4, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Salud pública", semestre: 4, estado: "pendiente", prerequisitos: [] },
+
+  // 3er año
+  { nombre: "Razonamiento clínico basado en evidencia", semestre: 5, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Prescripción del ejercicio", semestre: 5, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Biomecánica II", semestre: 5, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Neurodesarrollo y control del movimiento", semestre: 5, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Ergonómica y salud ocupacional", semestre: 5, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Kinesiología en salud comunitaria e inclusión", semestre: 5, estado: "pendiente", prerequisitos: [] },
+
+  { nombre: "Evaluación cardio respiratoria", semestre: 6, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Kinesiología deportiva", semestre: 6, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Evaluación músculo esquelética", semestre: 6, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Evaluación Neurokinésicas", semestre: 6, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Fisioterapia", semestre: 6, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención comunitaria", semestre: 6, estado: "pendiente", prerequisitos: [] },
+
+  // 4to año
+  { nombre: "Preclinica I", semestre: 7, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención Kinésica cardio Respiratoria I", semestre: 7, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención neurokinesica I", semestre: 7, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Áreas de proyección e innovación en kinesiología", semestre: 7, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Gestión en instalaciones de salud", semestre: 7, estado: "pendiente", prerequisitos: [] },
+
+  { nombre: "Preclinica II", semestre: 8, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervencion cardio respiratoria II", semestre: 8, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención músculo esquelética II", semestre: 8, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención Neurokinesica II", semestre: 8, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Intervención kinésica en personas mayores", semestre: 8, estado: "pendiente", prerequisitos: [] },
+  { nombre: "Gestión de proyectos", semestre: 8, estado: "pendiente", prerequisitos: [] },
+
+  // 5to año
+  { nombre: "Internado profesional", semestre: 9, estado: "bloqueado", prerequisitos: [] },
+  { nombre: "Proyecto de título", semestre: 9, estado: "bloqueado", prerequisitos: [] },
+  { nombre: "Internado profesional", semestre: 10, estado: "bloqueado", prerequisitos: [] }
+];
+
+function generarMalla() {
+  const contenedor = document.getElementById("malla");
+  contenedor.innerHTML = "";
+  const semestres = [...new Set(ramos.map(r => r.semestre))];
+
+  semestres.forEach(s => {
+    const divSem = document.createElement("div");
+    divSem.classList.add("semestre");
+    divSem.innerHTML = `<h3>Semestre ${s}</h3>`;
+
+    ramos.filter(r => r.semestre === s).forEach(ramo => {
+      const divRamo = document.createElement("div");
+      divRamo.classList.add("ramo");
+
+      // Estado visual
+      if (ramo.estado === "bloqueado") divRamo.classList.add("bloqueado");
+      else if (ramo.estado === "aprobado") divRamo.classList.add("aprobado");
+      else divRamo.classList.add("pendiente");
+
+      // Certificaciones
+      if (certActividad.includes(ramo.nombre) && checkCert(certActividad)) {
+        divRamo.classList.remove("pendiente", "aprobado");
+        divRamo.classList.add("cert-actividad");
+      }
+      if (certGestion.includes(ramo.nombre) && checkCert(certGestion)) {
+        divRamo.classList.remove("pendiente", "aprobado");
+        divRamo.classList.add("cert-gestion");
+      }
+
+      divRamo.innerText = ramo.nombre;
+      if (ramo.estado !== "bloqueado") {
+        divRamo.addEventListener("click", () => marcarAprobado(ramo.nombre));
+      }
+      divSem.appendChild(divRamo);
+    });
+
+    contenedor.appendChild(divSem);
+  });
+}
+
+function marcarAprobado(nombre) {
+  const ramo = ramos.find(r => r.nombre === nombre);
+  ramo.estado = ramo.estado === "aprobado" ? "pendiente" : "aprobado";
+
+  // Si ambas certificaciones completas, desbloquea internado y proyecto
+  if (checkCert(certActividad) && checkCert(certGestion)) {
+    ramos.forEach(r => {
+      if (restricciones.includes(r.nombre)) r.estado = "pendiente";
+    });
+  }
+  generarMalla();
+}
+
+function checkCert(certList) {
+  return certList.every(c => {
+    const ramo = ramos.find(r => r.nombre === c);
+    return ramo && ramo.estado === "aprobado";
+  });
+}
+
+generarMalla();
+</script>
+
+</body>
+</html>
